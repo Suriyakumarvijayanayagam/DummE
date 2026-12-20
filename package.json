@@ -1,18 +1,52 @@
 {
   "name": "dumme",
+  "version": "0.1.0",
+  "description": "Self-hosted dashboard for your Linux servers, with AI agents that propose fixes you approve",
+  "keywords": [
+    "devops",
+    "self-hosted",
+    "monitoring",
+    "ssh",
+    "dashboard",
+    "ai-agents",
+    "claude",
+    "kubernetes",
+    "docker"
+  ],
+  "homepage": "https://github.com/Suriyakumarvijayanayagam/DummE#readme",
+  "bugs": "https://github.com/Suriyakumarvijayanayagam/DummE/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Suriyakumarvijayanayagam/DummE.git"
+  },
+  "license": "MIT",
   "type": "module",
+  "bin": {
+    "dumme": "bin/dumme.mjs"
+  },
+  "files": [
+    "bin/",
+    "scripts/demo.mjs",
+    "server.mjs",
+    "lib.mjs",
+    "mcp.mjs",
+    "collect.mjs",
+    "agents.json",
+    "agent/",
+    "web/dist/",
+    "open.sh",
+    "stop.sh"
+  ],
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.mjs",
     "collect": "node --disable-warning=ExperimentalWarning collect.mjs",
     "test": "node --disable-warning=ExperimentalWarning --test",
     "setup": "cd web && npm ci && npm run build",
-    "demo": "node --disable-warning=ExperimentalWarning scripts/demo.mjs"
+    "demo": "node --disable-warning=ExperimentalWarning scripts/demo.mjs",
+    "prepare": "cd web && npm ci && npm run build",
+    "site": "node scripts/site.mjs"
   },
-  "version": "0.1.0",
-  "description": "Self-hosted server dashboard with AI agents that propose fixes you approve",
-  "license": "MIT",
   "engines": {
     "node": ">=24"
-  },
-  "private": true
+  }
 }

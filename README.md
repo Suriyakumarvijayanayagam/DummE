@@ -5,8 +5,16 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/Suriyakumarvijayanayagam/DummE/actions/workflows/ci.yml"><img src="https://github.com/Suriyakumarvijayanayagam/DummE/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/Suriyakumarvijayanayagam/DummE/releases/latest"><img src="https://img.shields.io/github/v/release/Suriyakumarvijayanayagam/DummE?label=download" alt="Latest release"></a>
+  <a href="https://www.npmjs.com/package/dumme"><img src="https://img.shields.io/npm/v/dumme?label=npx%20dumme" alt="npm"></a>
+  <img src="https://img.shields.io/badge/node-%E2%89%A524-339933" alt="Node 24 or later">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
+</p>
+
+<p align="center">
   <a href="#try-it-in-30-seconds">Try the demo</a> ·
-  <a href="#start-with-your-servers">Install</a> ·
+  <a href="#install">Install</a> ·
   <a href="#how-it-stays-safe">Safety model</a> ·
   <a href="#screenshots">Screenshots</a>
 </p>
@@ -28,26 +36,32 @@ You run a handful of VPSs. Something breaks at 2 a.m.: a disk fills up, a contai
 No servers needed. Demo mode loads a made-up fleet with alerts, agent reports and queued fixes:
 
 ```sh
-git clone https://github.com/Suriyakumarvijayanayagam/DummE.git && cd DummE
-npm run setup   # builds the dashboard once
-npm run demo    # prints a sign-in link
+npx dumme demo
 ```
+
+## Install
+
+Pick one:
+
+| | How | Best for |
+|---|---|---|
+| 🖥️ **Desktop app** | Download for [macOS (Apple silicon)](https://github.com/Suriyakumarvijayanayagam/DummE/releases/latest/download/DummE-0.1.0-mac-arm64.dmg), [macOS (Intel)](https://github.com/Suriyakumarvijayanayagam/DummE/releases/latest/download/DummE-0.1.0-mac-x64.dmg) or [Windows](https://github.com/Suriyakumarvijayanayagam/DummE/releases/latest/download/DummE-0.1.0-windows-setup.exe) | Everyone |
+| ⚡ **One command** | `npx dumme` (needs [Node.js 24+](https://nodejs.org)) | Developers |
+| 🛠️ **From source** | `git clone https://github.com/Suriyakumarvijayanayagam/DummE.git && cd DummE && npm install && node bin/dumme.mjs` | Contributors |
+
+The apps are not signed yet. On macOS, right-click the app and choose **Open** the first time. On Windows, choose **More info ▸ Run anyway**.
+
+For the AI agents, install the [Claude Code CLI](https://docs.claude.com/en/docs/claude-code) (`npm install -g @anthropic-ai/claude-code`) and sign in, or paste an Anthropic API key in Setup.
 
 ## Start with your servers
 
-You need Node.js 24+, an SSH key that can sign in to your servers, and for the agents the [Claude Code CLI](https://docs.claude.com/en/docs/claude-code) (`npm install -g @anthropic-ai/claude-code`).
-
-```sh
-./open.sh       # starts DummE and opens a one-time sign-in link
-```
-
-Then open **Setup**:
+DummE opens on **Setup** the first time:
 
 1. **Add a server:** host, SSH port, user and your private key file. DummE shows the server's key fingerprint; add it only if it matches the server's own.
 2. **Add your Anthropic API key**, or skip it if you already use Claude Code.
 3. **Add websites** to check for errors and certificate expiry.
 
-`./stop.sh` stops it. Your data lives in `~/.dumme`.
+`npx dumme stop` stops it. Your data lives in `~/.dumme`, shared by the app and the command.
 
 ## Screenshots
 
@@ -78,11 +92,17 @@ Approved commands run as the SSH user you chose. Read them before approving, and
 ## Develop
 
 ```sh
+npm install                 # also builds the dashboard
 npm test                    # unit tests (node:test)
-cd web && npm run build     # rebuild the dashboard
+npm run site                # builds the online demo into site/
+cd desktop && npm install && npm run dist   # desktop installers
 ```
 
 Settings live in `~/.dumme/config.json`. Set `OPS_HOME` for another folder and `OPS_PORT` for another port.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Security problems: [SECURITY.md](SECURITY.md).
 
 ## License
 

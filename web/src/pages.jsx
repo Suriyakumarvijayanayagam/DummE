@@ -19,7 +19,7 @@ import ExpandMore from '@mui/icons-material/ExpandMore';
 import { Area, Dial, HBars, Empty } from './charts.jsx';
 import { Panel, Page, Status, Verdict, AlertRow, AgentCard, AgentAvatar, RunButton, Btn, Code, Md, Err } from './parts.jsx';
 import { gridSx } from './Overview.jsx';
-import { api, ago, RANK, VERDICT, health, shortName, pct, latest, active, pending } from './util.js';
+import { api, STATIC, DEMO_ONLY, ago, RANK, VERDICT, health, shortName, pct, latest, active, pending } from './util.js';
 const ctLevel = c => c.state === 'restarting' ? 'critical' : /unhealthy/.test(c.status) ? 'warning' : c.state === 'running' ? 'good' : 'off';
 const page = n => ({ initialState: { pagination: { paginationModel: { pageSize: n } } }, pageSizeOptions: [n, 50, 100], disableRowSelectionOnClick: true, sx: gridSx });
 export function Server({ st, id, go, nonce }) {
@@ -57,6 +57,7 @@ function Chat({ a, st, seed, clearSeed }) {
   const ask = async text => {
     if (c.busy || !text.trim()) return; c.busy = true; const m = { parts: [] }; c.msgs.push({ you: text }, m); bump();
     try {
+      if (STATIC) throw new Error(DEMO_ONLY);
       const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ agent: a.id, text, session: c.session }) }); if (!r.ok) throw new Error((await r.json()).error);
       const rd = r.body.pipeThrough(new TextDecoderStream()).getReader(); let raw = '';
       for (;;) { const { value, done } = await rd.read(); if (done) break; raw += value; let i; while ((i = raw.indexOf('\n\n')) >= 0) { const e = JSON.parse(raw.slice(6, i)); raw = raw.slice(i + 2); const l = m.parts.at(-1); if (e.type === 'text') { if (l?.text != null) l.text += e.text; else m.parts.push({ text: e.text }); } else if (e.type === 'tool') m.parts.push({ tool: [e.name.replaceAll('_', ' '), e.server, e.what].filter(Boolean).join(' ') }); else if (e.type === 'done') { c.session = e.session || c.session; if (e.error) m.parts.push({ error: e.error }); } bump(); } }

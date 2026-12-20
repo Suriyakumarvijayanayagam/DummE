@@ -193,11 +193,11 @@ http.createServer(async (req, res) => {
     if (req.method === 'POST') { if (req.headers.origin !== `http://${req.headers.host}`) return json(res, 403, { error: 'bad origin' }); if (!/^application\/json/.test(req.headers['content-type'] || '')) return json(res, 415, { error: 'json only' }); }
     if (req.method === 'POST' && p === '/api/login') {
       const b = await body(req);
-      if (!code || Date.now() > codeExp || !same(b.code || '', code)) { console.log('sign-in rejected'); return json(res, 401, { error: 'This sign-in link expired. Run ./open.sh again.' }); }
+      if (!code || Date.now() > codeExp || !same(b.code || '', code)) { console.log('sign-in rejected'); return json(res, 401, { error: 'This sign-in link expired. Run dumme again for a new one.' }); }
       code = null; console.log('signed in'); const t = randomBytes(32).toString('base64url'); sessions.add(t);
       res.setHeader('set-cookie', `ops=${t}; HttpOnly; SameSite=Strict; Path=/; Max-Age=604800`); return json(res, 200, { ok: true });
     }
-    if (!authed(req)) return json(res, 401, { error: `Not signed in. Run ./open.sh in the ${PRODUCT} folder.` });
+    if (!authed(req)) return json(res, 401, { error: 'Not signed in. Run dumme (or npx dumme) for a sign-in link.' });
     if (req.method === 'GET' && p === '/api/state') return json(res, 200, state());
     if (req.method !== 'POST') return json(res, 404, { error: 'not found' });
     const b = await body(req);
@@ -206,7 +206,7 @@ http.createServer(async (req, res) => {
     if (p === '/api/approve') { const a = claim(db, String(b.id), String(b.hash), b.confirm); json(res, 200, { ok: true });
       if (DEMO) { db.prepare("UPDATE action SET status='done',finished=?,exit=0,output='Demo mode: nothing ran.' WHERE id=?").run(Date.now(), a.id); return; } execute(db, a).catch(e => { db.prepare("UPDATE action SET status='unknown',output=? WHERE id=? AND status='running'").run(mask(e.message), a.id); console.error('execute', e.message); }); return; }
     if (p === '/api/reject') { const r = db.prepare("UPDATE action SET status='rejected',decided=? WHERE id=? AND status='pending'").run(Date.now(), String(b.id)); if (r.changes) audit(db, 'you', 'reject', '', b.id); return json(res, 200, { ok: !!r.changes }); }
-    if (DEMO && /^\/api\/(run|chat|setup\/)/.test(p)) return json(res, 400, { error: 'Demo mode: agents and setup are off. Run ./open.sh to use your own servers.' });
+    if (DEMO && /^\/api\/(run|chat|setup\/)/.test(p)) return json(res, 400, { error: 'Demo mode: agents and setup are off. To use your own servers, run npx dumme.' });
     if (p === '/api/run') { const list = b.agent === 'all' ? agents : [agentById(String(b.agent))]; if (!list[0]) return json(res, 400, { error: 'unknown agent' }); return json(res, 200, { queued: list.filter(enqueue).length }); }
     if (p === '/api/cancel') { const r = db.prepare("SELECT id,status FROM report WHERE agent=? AND status IN ('queued','running')").get(String(b.agent)); if (r?.status === 'queued') db.prepare("UPDATE report SET status='failed',error='Cancelled.',finished=? WHERE id=?").run(Date.now(), r.id); else if (r) live.get(r.id)?.kill('SIGTERM'); return json(res, 200, { ok: true }); }
     if (p === '/api/chat') { const agent = agentById(String(b.agent)); if (!agent) return json(res, 400, { error: 'unknown agent' }); if (chatBusy.has(agent.id) || chatBusy.size >= 2) return json(res, 409, { error: 'An agent is still answering. Wait for it to finish.' }); const t = String(b.text || '').trim(); if (!t || t.length > 8000) return json(res, 400, { error: 'Enter a message under 8,000 characters.' }); return chat(res, agent, t, b.session); }
@@ -217,8 +217,8 @@ http.createServer(async (req, res) => {
     if (p === '/api/setup/key') { setKey(b.key); return json(res, 200, { ok: true }); }
     json(res, 404, { error: 'not found' });
   } catch (e) { if (!res.headersSent) json(res, 400, { error: e.message }); else res.end(); }
-}).on('error', e => { console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is in use. ${PRODUCT} may already be running: use ./open.sh` : e.message); process.exit(1); })
+}).on('error', e => { console.error(e.code === 'EADDRINUSE' ? `Port ${PORT} is in use. ${PRODUCT} may already be running: run dumme to sign in.` : e.message); process.exit(1); })
   .listen(PORT, '127.0.0.1', () => { console.log(`${PRODUCT} on http://127.0.0.1:${PORT} (this computer only)`); if (process.env.OPS_TEST) console.log(`test link http://127.0.0.1:${PORT}/#${newCode()}`); else { writeFileSync(path.join(HOME, 'data/pid'), String(process.pid)); if (!process.env.OPS_NO_OPEN) openBrowser(); } collect(); });
 setInterval(collect, config.intervalSeconds * 1000);
-// ./open.sh sends SIGUSR1 to get a fresh one-time sign-in link.
+// dumme (and ./open.sh) send SIGUSR1 to get a fresh one-time sign-in link.
 if (process.platform !== 'win32') process.on('SIGUSR1', openBrowser); for (const g of ['SIGTERM', 'SIGINT']) process.on(g, () => { for (const p of live.values()) p.kill('SIGTERM'); process.exit(0); });

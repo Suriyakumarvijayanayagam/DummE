@@ -1,4 +1,20 @@
-export const api = async (p, b) => { const r = await fetch(p, b === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error), { status: r.status }); return j; };
+// The online demo (VITE_STATIC) has no server: it plays back one saved state and keeps changes in memory.
+export const STATIC = !!import.meta.env.VITE_STATIC, DEMO_ONLY = 'This online demo has no real servers. Install DummE to do this: npx dumme';
+let snap = null;
+const TIME = new Set(['now', 'ts', 'lastRun', 'created', 'decided', 'finished', 'started', 'opened', 'resolved', 'acked', 'since']);
+const shift = (v, d) => Array.isArray(v) ? v.map(x => shift(x, d)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, TIME.has(k) && typeof x === 'number' && x > 1e12 ? x + d : shift(x, d)])) : v;
+async function playback(p, b) {
+  // Re-time the saved state so it looks like it was collected just now.
+  if (!snap) { const s = await (await fetch('state.json')).json(); snap = shift(s, Date.now() - s.now); }
+  const now = Date.now(), act = b && snap.actions.find(a => a.id === b.id && a.status === 'pending');
+  if (p === '/api/state') return { ...structuredClone(snap), now };
+  if (p === '/api/login' || p === '/api/refresh') return { ok: true };
+  if (p === '/api/ack') { const a = snap.alerts.find(x => x.key === b.key); if (a) a.acked = b.on ? now : null; return { ok: true }; }
+  if (p === '/api/approve' && act) return Object.assign(act, { status: 'done', decided: now, finished: now, exit: 0, output: 'Demo mode: nothing ran.' }), { ok: true };
+  if (p === '/api/reject' && act) return Object.assign(act, { status: 'rejected', decided: now }), { ok: true };
+  throw new Error(DEMO_ONLY);
+}
+export const api = async (p, b) => { if (STATIC) return playback(p, b); const r = await fetch(p, b === undefined ? {} : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }); const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error), { status: r.status }); return j; };
 export const ago = t => { if (!t) return 'never'; const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? s + 's ago' : s < 3600 ? Math.round(s / 60) + 'm ago' : s < 172800 ? Math.round(s / 3600) + 'h ago' : Math.round(s / 86400) + 'd ago'; };
 export const RANK = { critical: 3, serious: 2, warning: 1 };
 export const WORD = { critical: 'Critical', serious: 'Serious', warning: 'Warning', good: 'Healthy', off: 'No data' };

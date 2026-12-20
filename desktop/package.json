@@ -1,0 +1,32 @@
+{
+  "name": "dumme-desktop",
+  "productName": "DummE",
+  "version": "0.1.0",
+  "private": true,
+  "description": "DummE desktop app",
+  "license": "MIT",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac --win"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "io.github.dumme",
+    "productName": "DummE",
+    "directories": { "output": "release", "buildResources": "build" },
+    "files": ["main.cjs", "build/icon.png", "package.json"],
+    "extraResources": [{
+      "from": "..",
+      "to": "app-code",
+      "filter": ["server.mjs", "lib.mjs", "mcp.mjs", "collect.mjs", "agents.json", "agent/**", "scripts/demo.mjs", "web/dist/**", "package.json"]
+    }],
+    "mac": { "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }], "category": "public.app-category.developer-tools", "identity": null },
+    "dmg": { "artifactName": "DummE-${version}-mac-${arch}.dmg" },
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "nsis": { "artifactName": "DummE-${version}-windows-setup.exe", "oneClick": false, "allowToChangeInstallationDirectory": true }
+  }
+}
