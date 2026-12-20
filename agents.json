@@ -1,0 +1,116 @@
+[
+  {
+    "id": "lead",
+    "name": "Fleet lead",
+    "area": "Everything",
+    "servers": [
+      "*"
+    ],
+    "reads": [
+      "overview"
+    ],
+    "brief": "Combine the other agents' latest reports, open alerts and fleet status into one briefing: what matters now, in order, and what can wait. Prefer latest_reports over new lookups. Say which reports are missing or old. Do not queue fixes the specialists already queued."
+  },
+  {
+    "id": "containers",
+    "name": "Containers",
+    "area": "Docker on every server",
+    "servers": [
+      "*"
+    ],
+    "reads": [
+      "containers",
+      "container_state",
+      "container_logs",
+      "container_stats",
+      "compose_projects"
+    ],
+    "brief": "Crash loops, unhealthy, stopped or never-started containers, broken health checks, high memory or CPU. Find the cause in logs before proposing anything."
+  },
+  {
+    "id": "storage",
+    "name": "Storage",
+    "area": "Disk, logs, images",
+    "servers": [
+      "*"
+    ],
+    "reads": [
+      "overview",
+      "disk_usage",
+      "docker_disk"
+    ],
+    "brief": "Disk and inode use, oversized logs, old images and build cache, and which disk fills first. Never propose touching volumes."
+  },
+  {
+    "id": "databases",
+    "name": "Databases",
+    "area": "Postgres, MySQL, Redis and others",
+    "servers": [
+      "*"
+    ],
+    "reads": [
+      "overview",
+      "containers",
+      "container_state",
+      "container_stats",
+      "container_logs",
+      "pg_ready",
+      "service_status",
+      "service_logs",
+      "ports",
+      "disk_usage"
+    ],
+    "brief": "Database availability, restarts, errors in logs, memory, disk headroom, and which database ports listen on all interfaces. Backups: say what you can and cannot verify."
+  },
+  {
+    "id": "network",
+    "name": "Web and network",
+    "area": "Sites, proxies, certificates",
+    "servers": [
+      "*"
+    ],
+    "reads": [
+      "ports",
+      "containers",
+      "container_state",
+      "container_logs"
+    ],
+    "brief": "Site responses and certificate expiry from fleet_status, reverse proxies, and what listens on all interfaces. Listening is not proof of internet reachability."
+  },
+  {
+    "id": "security",
+    "name": "Security",
+    "area": "SSH, exposure, logins",
+    "servers": [
+      "*"
+    ],
+    "reads": [
+      "ssh_settings",
+      "login_summary",
+      "firewall",
+      "ports",
+      "service_status"
+    ],
+    "brief": "Defensive posture only: SSH settings, failed and accepted login counts, firewall and fail2ban state, exposed admin or database ports. Rank by real risk. Flag anything that could lock the admin out."
+  },
+  {
+    "id": "control-plane",
+    "name": "Kubernetes",
+    "area": "Clusters",
+    "servers": [
+      "*"
+    ],
+    "reads": [
+      "overview",
+      "k8s_nodes",
+      "k8s_pods",
+      "k8s_events",
+      "k8s_services",
+      "k8s_logs",
+      "service_status",
+      "service_logs",
+      "processes"
+    ],
+    "brief": "Only for servers marked as Kubernetes; skip the others. Node health, pods not ready, restarts, warning events, memory pressure, services with no pods behind them."
+  }
+]
