@@ -33,7 +33,9 @@ You run a handful of VPSs. Something breaks at 2 a.m.: a disk fills up, a contai
 
 ## Try it in 30 seconds
 
-No servers needed. Demo mode loads a made-up fleet with alerts, agent reports and queued fixes:
+👉 **[Open the online demo](https://suriyakumarvijayanayagam.github.io/DummE/)**: click around, approve a fix, nothing to install.
+
+Or run it on your computer. No servers needed. Demo mode loads a made-up fleet with alerts, agent reports and queued fixes:
 
 ```sh
 npx dumme demo
