@@ -71,7 +71,7 @@ function Ai({ st }) {
   const s = st.setup;
   return <Panel title="AI agents" sub="Agents look at your servers and suggest fixes. Nothing runs until you approve it.">
     <Stack spacing={1.5}>
-      {!s.claude && <Alert severity="warning">The Claude Code CLI was not found. Install it (npm install -g @anthropic-ai/claude-code), then restart Heimdall.</Alert>}
+      {!s.claude && <Alert severity="warning">The Claude Code CLI was not found. Install it (npm install -g @anthropic-ai/claude-code), then restart DummE.</Alert>}
       <Typography variant="body2">{s.apiKey ? 'Using your Anthropic API key. Usage is billed to your Anthropic account.' : 'No API key saved: agents use your Claude Code sign-in, if you have one.'}</Typography>
       <TextField size="small" type="password" autoComplete="off" label="Anthropic API key" placeholder="sk-ant-..." value={k} onChange={e => setK(e.target.value)} helperText="Stored on this computer only, readable only by your user." />
       <Err>{err}</Err>

@@ -1,5 +1,5 @@
 {
-  "name": "heimdall",
+  "name": "dumme",
   "type": "module",
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.mjs",

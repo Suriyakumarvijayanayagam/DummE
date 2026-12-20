@@ -1,5 +1,5 @@
-// Demo mode: a made-up fleet so you can try Heimdall (and take screenshots) without any servers.
-// Fills ~/.heimdall-demo with 24 hours of readings, alerts, agent reports and queued fixes,
+// Demo mode: a made-up fleet so you can try DummE (and take screenshots) without any servers.
+// Fills ~/.dumme-demo with 24 hours of readings, alerts, agent reports and queued fixes,
 // then starts the dashboard with SSH collection and AI agents switched off.
 import { rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -7,7 +7,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const home = process.env.OPS_HOME || path.join(homedir(), '.heimdall-demo');
+const home = process.env.OPS_HOME || path.join(homedir(), '.dumme-demo');
 rmSync(home, { recursive: true, force: true }); mkdirSync(home, { recursive: true });
 // Documentation-only addresses (RFC 5737), so nothing here points at a real machine.
 const servers = [
