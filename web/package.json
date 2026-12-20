@@ -1,5 +1,5 @@
 {
-  "name": "fleetwarden-web",
+  "name": "heimdall-web",
   "private": true,
   "type": "module",
   "scripts": {

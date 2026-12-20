@@ -1,11 +1,12 @@
 {
-  "name": "fleetwarden",
+  "name": "heimdall",
   "type": "module",
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning server.mjs",
     "collect": "node --disable-warning=ExperimentalWarning collect.mjs",
     "test": "node --disable-warning=ExperimentalWarning --test",
-    "setup": "cd web && npm ci && npm run build"
+    "setup": "cd web && npm ci && npm run build",
+    "demo": "node --disable-warning=ExperimentalWarning scripts/demo.mjs"
   },
   "version": "0.1.0",
   "description": "Self-hosted server dashboard with AI agents that propose fixes you approve",

@@ -2,7 +2,7 @@ import http from 'node:http';
 import { spawn } from 'node:child_process';
 import { randomBytes, timingSafeEqual, randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdtempSync, unlinkSync, readdirSync, existsSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { tmpdir, homedir } from 'node:os';
 import path from 'node:path';
 import { ROOT, HOME, PRODUCT, config, saveConfig, agents, agentById, openDb, collectAll, collectOne, audit, claim, execute, expire, serverById, mask, scope, ssh, target } from './lib.mjs';
 import { appendFileSync } from 'node:fs';
@@ -13,13 +13,16 @@ const sessions = new Set(); let code = null, codeExp = 0;
 const newCode = () => { code = randomBytes(24).toString('base64url'); codeExp = Date.now() + 120e3; return code; };
 // In the desktop app (OPS_DESKTOP) the window opens the link and shows alerts; the server prints them as lines.
 const DESKTOP = !!process.env.OPS_DESKTOP;
+// Demo mode (npm run demo): made-up servers, so no SSH, no AI and approvals only pretend to run.
+const DEMO = !!process.env.OPS_DEMO;
 const OPENER = { darwin: 'open', win32: 'explorer' }[process.platform] || 'xdg-open';
 const openBrowser = () => { const u = `http://127.0.0.1:${PORT}/#${newCode()}`; if (DESKTOP) return console.log(`LINK ${u}`); console.log(`Sign-in link (valid 2 minutes): ${u}`); spawn(OPENER, [u], { stdio: 'ignore' }).on('error', () => {}); };
 if (DESKTOP) process.stdin.on('data', d => { if (String(d).includes('link')) openBrowser(); }).on('end', () => process.emit('SIGTERM'));
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 
-let collecting = null, lastRun = 0, lastError = '';
+let collecting = null, lastRun = DEMO ? Date.now() : 0, lastError = '';
 function collect() {
+  if (DEMO) return Promise.resolve();
   return collecting ||= collectAll(db).then(f => { lastRun = Date.now(); lastError = ''; notify(f); }).catch(e => { lastError = e.message; console.error('collect', e.message); }).finally(() => { collecting = null; });
 }
 function notify(fresh) {
@@ -50,7 +53,7 @@ function state() {
     actions: db.prepare('SELECT * FROM action ORDER BY created DESC LIMIT 40').all(),
     agents: agents.map(({ brief, reads, ...a }) => ({ ...a, servers: scope(a), brief, reports: db.prepare('SELECT * FROM report WHERE agent=? ORDER BY started DESC LIMIT 6').all(a.id).map(r => ({ ...r, findings: JSON.parse(r.findings || '[]'), steps: JSON.parse(r.steps || '[]') })) })),
     audit: db.prepare('SELECT * FROM audit ORDER BY ts DESC LIMIT 80').all(),
-    setup: { home: HOME, apiKey: !!secrets().anthropicKey, claude: existsSync(CLAUDE), siteList: config.sites },
+    demo: DEMO, setup: { home: HOME.startsWith(homedir()) ? '~' + HOME.slice(homedir().length) : HOME, apiKey: !!secrets().anthropicKey, claude: existsSync(CLAUDE), siteList: config.sites },
   };
 }
 
@@ -200,8 +203,10 @@ http.createServer(async (req, res) => {
     const b = await body(req);
     if (p === '/api/refresh') { collect(); return json(res, 200, { ok: true }); }
     if (p === '/api/ack') { db.prepare('UPDATE alert SET acked=? WHERE key=?').run(b.on ? Date.now() : null, String(b.key)); return json(res, 200, { ok: true }); }
-    if (p === '/api/approve') { const a = claim(db, String(b.id), String(b.hash), b.confirm); json(res, 200, { ok: true }); execute(db, a).catch(e => { db.prepare("UPDATE action SET status='unknown',output=? WHERE id=? AND status='running'").run(mask(e.message), a.id); console.error('execute', e.message); }); return; }
+    if (p === '/api/approve') { const a = claim(db, String(b.id), String(b.hash), b.confirm); json(res, 200, { ok: true });
+      if (DEMO) { db.prepare("UPDATE action SET status='done',finished=?,exit=0,output='Demo mode: nothing ran.' WHERE id=?").run(Date.now(), a.id); return; } execute(db, a).catch(e => { db.prepare("UPDATE action SET status='unknown',output=? WHERE id=? AND status='running'").run(mask(e.message), a.id); console.error('execute', e.message); }); return; }
     if (p === '/api/reject') { const r = db.prepare("UPDATE action SET status='rejected',decided=? WHERE id=? AND status='pending'").run(Date.now(), String(b.id)); if (r.changes) audit(db, 'you', 'reject', '', b.id); return json(res, 200, { ok: !!r.changes }); }
+    if (DEMO && /^\/api\/(run|chat|setup\/)/.test(p)) return json(res, 400, { error: 'Demo mode: agents and setup are off. Run ./open.sh to use your own servers.' });
     if (p === '/api/run') { const list = b.agent === 'all' ? agents : [agentById(String(b.agent))]; if (!list[0]) return json(res, 400, { error: 'unknown agent' }); return json(res, 200, { queued: list.filter(enqueue).length }); }
     if (p === '/api/cancel') { const r = db.prepare("SELECT id,status FROM report WHERE agent=? AND status IN ('queued','running')").get(String(b.agent)); if (r?.status === 'queued') db.prepare("UPDATE report SET status='failed',error='Cancelled.',finished=? WHERE id=?").run(Date.now(), r.id); else if (r) live.get(r.id)?.kill('SIGTERM'); return json(res, 200, { ok: true }); }
     if (p === '/api/chat') { const agent = agentById(String(b.agent)); if (!agent) return json(res, 400, { error: 'unknown agent' }); if (chatBusy.has(agent.id) || chatBusy.size >= 2) return json(res, 409, { error: 'An agent is still answering. Wait for it to finish.' }); const t = String(b.text || '').trim(); if (!t || t.length > 8000) return json(res, 400, { error: 'Enter a message under 8,000 characters.' }); return chat(res, agent, t, b.session); }

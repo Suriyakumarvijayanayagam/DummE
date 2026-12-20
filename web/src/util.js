@@ -20,7 +20,7 @@ export function timeline(st, k) {
   for (const s of st.servers) for (const p of s.spark) { const t = Math.round(p.ts / step) * step; if (!rows.has(t)) rows.set(t, { t }); rows.get(t)[s.id] = p[k]; }
   return [...rows.values()].sort((a, b) => a.t - b.t);
 }
-// Readings further apart than this are a gap (Fleetwarden was closed or offline): break the line there.
+// Readings further apart than this are a gap (Heimdall was closed or offline): break the line there.
 export const gapMs = st => Math.max(st.interval * 1000 * 4, 15 * 60e3);
 export function withGaps(rows, gap, key = 't') {
   const out = [];
@@ -33,8 +33,8 @@ export function historyNote(times, gap, now = Date.now()) {
   const hm = t => new Date(t).toLocaleString([], { weekday: 'short', hour: '2-digit', minute: '2-digit' });
   let big = null;
   for (let i = 1; i < times.length; i++) if (times[i] - times[i - 1] > gap && (!big || times[i] - times[i - 1] > big[1] - big[0])) big = [times[i - 1], times[i]];
-  if (times[0] - (now - 864e5) > gap) return `Readings start at ${hm(times[0])}. Fleetwarden collects only while it is running.`;
-  if (big) return `No readings from ${hm(big[0])} to ${hm(big[1])}. Fleetwarden collects only while it is running.`;
+  if (times[0] - (now - 864e5) > gap) return `Readings start at ${hm(times[0])}. Heimdall collects only while it is running.`;
+  if (big) return `No readings from ${hm(big[0])} to ${hm(big[1])}. Heimdall collects only while it is running.`;
   return '';
 }
 export function fleetAvg(st, k) { return timeline(st, k).map(r => { const v = Object.entries(r).filter(([n]) => n !== 't').map(([, x]) => x); return { t: r.t, v: v.reduce((a, b) => a + b, 0) / v.length, n: v.length }; }).filter(r => r.n >= st.servers.length / 2); }

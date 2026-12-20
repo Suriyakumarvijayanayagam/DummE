@@ -42,7 +42,7 @@ const send = m => process.stdout.write(JSON.stringify({ jsonrpc: '2.0', ...m }) 
 createInterface({ input: process.stdin }).on('line', async l => {
   let m; try { m = JSON.parse(l); } catch { return; }
   if (m.id === undefined) return;
-  if (m.method === 'initialize') return send({ id: m.id, result: { protocolVersion: m.params?.protocolVersion || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'fleetwarden', version: '0.1.0' } } });
+  if (m.method === 'initialize') return send({ id: m.id, result: { protocolVersion: m.params?.protocolVersion || '2025-06-18', capabilities: { tools: {} }, serverInfo: { name: 'heimdall', version: '0.1.0' } } });
   if (m.method === 'tools/list') return send({ id: m.id, result: { tools } });
   if (m.method === 'ping') return send({ id: m.id, result: {} });
   if (m.method === 'tools/call') { try { send({ id: m.id, result: { content: [{ type: 'text', text: await call(m.params.name, m.params.arguments) }] } }); } catch (e) { send({ id: m.id, result: { isError: true, content: [{ type: 'text', text: e.message }] } }); } return; }

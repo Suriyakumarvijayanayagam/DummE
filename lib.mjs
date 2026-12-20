@@ -7,10 +7,10 @@ import tls from 'node:tls';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-export const PRODUCT = 'Fleetwarden';
+export const PRODUCT = 'Heimdall';
 // ROOT holds the code; HOME holds the user's config, notes, known_hosts and data, never the code folder.
 export const ROOT = path.dirname(fileURLToPath(import.meta.url));
-export const HOME = process.env.OPS_HOME || path.join(homedir(), '.fleetwarden');
+export const HOME = process.env.OPS_HOME || path.join(homedir(), '.heimdall');
 const SSH = process.platform === 'win32' ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'OpenSSH', 'ssh.exe') : '/usr/bin/ssh';
 const DEFAULTS = { port: 4747, intervalSeconds: 180, historyDays: 14, notify: true, model: '', reportModel: '', ignoreUnits: [], servers: [], sites: [] };
 for (const d of [HOME, path.join(HOME, 'data'), path.join(HOME, 'notes')]) mkdirSync(d, { recursive: true, mode: 0o700 });
